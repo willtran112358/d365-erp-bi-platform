@@ -8,3 +8,5 @@ packages/obj/
 *.bak
 data/raw/*
 !data/raw/.gitkeep
+data/staging/*
+!data/staging/.gitkeep
