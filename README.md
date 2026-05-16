@@ -18,46 +18,67 @@ On-premise **Microsoft BI stack** (2015–2018 era) for **Dynamics 365 Finance &
 
 ## Architecture
 
+Vertical data flow: **D365 sources → SSIS → SQL DWH → SSAS → SSRS / Excel**.
+
 ```mermaid
-flowchart LR
-    subgraph ERP["🏢 D365 ERP Tenants"]
-        AX["AX / SQL Replica<br/>Sales • GL • Inventory"]
-        TEL["Cloud Telemetry<br/>Partner usage events"]
+flowchart TB
+    subgraph SOURCES["🏢 LAYER 1 — D365 ERP Sources (VN Enterprise Tenants)"]
+        direction TB
+        AX["📊 AX / SQL Replica<br/>Sales Orders · General Ledger · Inventory"]
+        TEL["📡 D365 Cloud Telemetry<br/>Partner module usage & performance events"]
     end
 
-    subgraph ETL["⚙️ SSIS ETL Layer"]
-        SSIS["SSIS Packages<br/>Incremental CDC loads"]
-        WM["Watermark /<br/>Batch control"]
+    subgraph ETL["⚙️ LAYER 2 — SSIS ETL (On-Prem SQL Server 2016)"]
+        direction TB
+        SSIS["📦 SSIS Packages<br/>pkg_d365_incremental_load.dtsx"]
+        WM["🔖 Watermark & Batch Control<br/>modified_datetime · etl_batch_id"]
     end
 
-    subgraph SQL["🗃️ SQL Server DWH"]
-        STG["stg.d365_*<br/>staging tables"]
-        DWH["dwh views<br/>sales • P&L"]
+    subgraph WAREHOUSE["🗃️ LAYER 3 — SQL Server Data Warehouse"]
+        direction TB
+        STG["🔵 Staging — stg.d365_*<br/>sales_order · general_ledger · inventory"]
+        DWH["🟢 Mart Views — dwh.*<br/>vw_sales_performance · vw_gl_pnl_summary"]
     end
 
-    subgraph OLAP["📐 SSAS OLAP"]
-        CUBE["FinanceSales Cube<br/>KPIs • Partitions"]
+    subgraph OLAP["📐 LAYER 4 — SSAS OLAP (Multidimensional)"]
+        direction TB
+        CUBE["⭐ FinanceSales Cube<br/>Revenue · Order Count · GL measures · KPIs"]
+        PROC["🔄 Nightly Process Partitions<br/>Post-SSIS SSAS processing task"]
     end
 
-    subgraph REPORT["📄 Consumption"]
-        SSRS["SSRS Reports<br/>Executive summaries"]
-        EXCEL["Excel Pivot /<br/>Partner dashboards"]
+    subgraph CONSUME["📄 LAYER 5 — BI Consumption"]
+        direction TB
+        SSRS["📑 SSRS Reports<br/>Executive sales summary · parameterized RDL"]
+        EXCEL["📈 Excel Pivot / Partner Dashboards<br/>Slice & dice cube + SQL views"]
     end
 
     AX --> SSIS
     TEL --> SSIS
-    SSIS --> WM --> STG
+    SSIS --> WM
+    WM --> STG
     STG --> DWH
-    DWH --> CUBE
+    DWH --> PROC
+    PROC --> CUBE
     CUBE --> SSRS
     CUBE --> EXCEL
     DWH --> SSRS
 
-    style ERP fill:#e8eaf6,stroke:#283593,stroke-width:2px
-    style ETL fill:#fff8e1,stroke:#f9a825,stroke-width:2px
-    style SQL fill:#e0f7fa,stroke:#00838f,stroke-width:2px
-    style OLAP fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px
-    style REPORT fill:#fce4ec,stroke:#ad1457,stroke-width:2px
+    style SOURCES fill:#e8eaf6,stroke:#283593,stroke-width:3px,color:#1a237e
+    style ETL fill:#fff8e1,stroke:#f9a825,stroke-width:3px,color:#e65100
+    style WAREHOUSE fill:#e0f7fa,stroke:#00838f,stroke-width:3px,color:#004d40
+    style OLAP fill:#f3e5f5,stroke:#6a1b9a,stroke-width:3px,color:#4a148c
+    style CONSUME fill:#fce4ec,stroke:#ad1457,stroke-width:3px,color:#880e4f
+
+    style AX fill:#c5cae9,stroke:#283593,stroke-width:2px
+    style TEL fill:#c5cae9,stroke:#283593,stroke-width:2px
+    style SSIS fill:#ffecb3,stroke:#f9a825,stroke-width:2px
+    style WM fill:#ffecb3,stroke:#f9a825,stroke-width:2px
+    style STG fill:#b2dfdb,stroke:#00838f,stroke-width:2px
+    style DWH fill:#b2dfdb,stroke:#00838f,stroke-width:2px
+    style CUBE fill:#e1bee7,stroke:#6a1b9a,stroke-width:2px
+    style PROC fill:#e1bee7,stroke:#6a1b9a,stroke-width:2px
+    style SSRS fill:#f8bbd0,stroke:#ad1457,stroke-width:2px
+    style EXCEL fill:#f8bbd0,stroke:#ad1457,stroke-width:2px
 ```
 
 ## Repository Layout
