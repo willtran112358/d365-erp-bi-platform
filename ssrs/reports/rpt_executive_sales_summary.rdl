@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition">
+  <DataSources>
+    <DataSource Name="DWH">
+      <ConnectionProperties>
+        <DataProvider>SQL</DataProvider>
+        <ConnectString>Data Source=BI-SQL;Initial Catalog=D365_DWH</ConnectString>
+      </ConnectionProperties>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="SalesSummary">
+      <Query>
+        <DataSourceName>DWH</DataSourceName>
+        <CommandText>
+          SELECT data_area_id, month_start, order_count, revenue, tax_total
+          FROM dwh.vw_sales_performance
+          WHERE month_start BETWEEN @StartDate AND @EndDate
+        </CommandText>
+      </Query>
+    </DataSet>
+  </DataSets>
+  <ReportSections>
+    <ReportSection>
+      <Body>
+        <ReportItems>
+          <Tablix Name="SalesGrid">
+            <DataSetName>SalesSummary</DataSetName>
+          </Tablix>
+        </ReportItems>
+      </Body>
+    </ReportSection>
+  </ReportSections>
+</Report>

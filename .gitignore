@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+venv/
+packages/bin/
+packages/obj/
+*.bak
+data/raw/*
+!data/raw/.gitkeep

@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!-- SSIS 2016 package export (simplified) — Dynamics 365 OData/SQL CDC → staging -->
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:Description="Incremental load Sales, GL, Inventory from D365 AX DB"
+  DTS:CreatorName="Microsoft Vietnam BI"
+  DTS:CreationDate="2017-06-01T00:00:00">
+  <DTS:Variables>
+    <DTS:Variable DTS:ObjectName="BatchId" DTS:DataType="8" />
+    <DTS:Variable DTS:ObjectName="WatermarkModified" DTS:DataType="7" />
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable DTS:ExecutableType="STOCK:SEQUENCE">
+      <DTS:Executables>
+        <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask">
+          <DTS:ObjectName>Init Batch</DTS:ObjectName>
+        </DTS:Executable>
+        <DTS:Executable DTS:ExecutableType="Microsoft.Pipeline">
+          <DTS:ObjectName>Extract SalesOrderHeader</DTS:ObjectName>
+          <!-- Source: D365 SQL replica | Destination: stg.d365_sales_order -->
+        </DTS:Executable>
+        <DTS:Executable DTS:ExecutableType="Microsoft.Pipeline">
+          <DTS:ObjectName>Extract GeneralJournalEntry</DTS:ObjectName>
+        </DTS:Executable>
+        <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask">
+          <DTS:ObjectName>Update Watermark</DTS:ObjectName>
+        </DTS:Executable>
+        <DTS:Executable DTS:ExecutableType="Microsoft.AnalysisServicesProcessingTask">
+          <DTS:ObjectName>Process SSAS Cube</DTS:ObjectName>
+        </DTS:Executable>
+      </DTS:Executables>
+    </DTS:Executable>
+  </DTS:Executables>
+</DTS:Executable>

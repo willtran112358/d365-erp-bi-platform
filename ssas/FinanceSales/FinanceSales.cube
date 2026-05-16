@@ -1,0 +1,32 @@
+<!-- SSAS Tabular/Multidimensional cube definition (XMLA fragment) -->
+<Cube Name="FinanceSales" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+  <Dimensions>
+    <Dimension Name="DimDate" Type="Time" />
+    <Dimension Name="DimCustomer" />
+    <Dimension Name="DimItem" />
+    <Dimension Name="DimCompany" />  <!-- data_area_id / legal entity -->
+  </Dimensions>
+  <MeasureGroups>
+    <MeasureGroup Name="Sales Orders">
+      <Measures>
+        <Measure Name="Order Amount" AggregateFunction="Sum" FormatString="#,##0" />
+        <Measure Name="Order Count" AggregateFunction="Count" />
+        <Measure Name="Avg Order Value" AggregateFunction="Average" />
+      </Measures>
+      <Partitions>
+        <Partition Name="Sales_Current" Source="dwh.vw_sales_performance" />
+      </Partitions>
+    </MeasureGroup>
+    <MeasureGroup Name="General Ledger">
+      <Measures>
+        <Measure Name="Net Amount" AggregateFunction="Sum" />
+        <Measure Name="Debit Total" AggregateFunction="Sum" />
+        <Measure Name="Credit Total" AggregateFunction="Sum" />
+      </Measures>
+    </MeasureGroup>
+  </MeasureGroups>
+  <KPIs>
+    <KPI Name="Revenue vs Target" AssociatedMeasureGroup="Sales Orders" />
+    <KPI Name="DSO Days" AssociatedMeasureGroup="Sales Orders" />
+  </KPIs>
+</Cube>
