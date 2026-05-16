@@ -1,8 +1,12 @@
 """Generate sample D365 telemetry and partner KPI aggregates."""
 
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 from src.etl.telemetry_ingest import (
     aggregate_partner_kpis,
@@ -10,7 +14,6 @@ from src.etl.telemetry_ingest import (
     write_staging_batch,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw" / "telemetry_sample.ndjson"
 
 
